@@ -2,17 +2,20 @@ import asyncio
 import httpx
 from config import settings
 from queue_manager import task_queue, PromptTask, batch_registry
+import logging
+
+logger = logging.getLogger(__name__)
 
 async def prompt_worker(worker_id: int, client: httpx.AsyncClient):
     """A persistent background consumer loop."""
-    print(f"Worker {worker_id} started.")
+    logger.info(f"Worker {worker_id} started.")
     
     while True:
         # 1. Pull a task from the queue. This blocks asynchronously until a task is available.
         task = await task_queue.get()
         
         try:
-            print(f"[Worker {worker_id}] Processing {task.batch_id} - Prompt #{task.task_index}")
+            logger.info(f"[Worker {worker_id}] Processing {task.batch_id} - Prompt #{task.task_index}")
             
             response = await client.post(settings.mock_llm_url, json={"prompt": task.prompt}, timeout=10.0)
             
@@ -51,13 +54,13 @@ async def prompt_worker(worker_id: int, client: httpx.AsyncClient):
 async def handle_retry(task: PromptTask, error_msg: str):
     """Manages internal exponential backoff and re-queuing."""
     if task.try_count >= settings.max_retries:
-        print(f"❌ Task {task.batch_id} [{task.task_index}] failed permanently after {settings.max_retries} attempts.")
+        logger.error(f"❌ Task {task.batch_id} [{task.task_index}] failed permanently after {settings.max_retries} attempts.")
         batch_registry[f"{task.batch_id}_{task.task_index}"] = {"status": "failed", "error": error_msg}
         return
 
     # Calculate backoff: 2, 4, 8 seconds...
     backoff_delay = 2 ** task.try_count
-    print(f"⚠️ Task failed ({error_msg}). Retrying attempt #{task.try_count + 1} in {backoff_delay}s...")
+    logger.warning(f"⚠️ Task failed ({error_msg}). Retrying attempt #{task.try_count + 1} in {backoff_delay}s...")
     
     task.try_count += 1
     

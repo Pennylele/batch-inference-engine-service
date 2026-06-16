@@ -5,6 +5,14 @@ from fastapi import FastAPI
 from routers import prompts, mock_llm
 from worker_pool import prompt_worker
 from config import settings
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[logging.StreamHandler()]
+
+logger = logging.getLogger(__name__)
 
 # Store background worker tasks so python doesn't garbage collect them
 background_tasks = set()
