@@ -1,0 +1,7 @@
+[
+  "Explain the difference between synchronous and asynchronous programming in simple terms.",
+  "Write a high-performance Python function to calculate the Fibonacci sequence up to n numbers.",
+  "Draft a professional email to a client explaining a 2-hour server downtime due to an unexpected database migration issue.",
+  "What are the primary pros and cons of using an in-memory queue versus a distributed message broker like Redis?",
+  "Summarize the key architectural benefits of FastAPI compared to Flask and Django."
+]
